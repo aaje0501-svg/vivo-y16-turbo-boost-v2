@@ -1,0 +1,53 @@
+name: Build Vivo Y16 Turbo Boost
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Ekstrak proyek Android
+        run: |
+          mkdir -p android-project
+          unzip -o VivoY16TurboBoost-Android.zip -d android-project
+
+      - name: Cari dan build APK
+        run: |
+          FILE=$(find android-project -type f \( -name settings.gradle.kts -o -name settings.gradle \) | head -n 1)
+
+          if [ -z "$FILE" ]; then
+            echo "ERROR: settings.gradle tidak ditemukan"
+            exit 1
+          fi
+
+          DIR=$(dirname "$FILE")
+
+          if [ ! -f "$DIR/gradlew" ]; then
+            echo "ERROR: gradlew tidak ditemukan"
+            exit 1
+          fi
+
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vivo-Y16-Turbo-Boost-APK
+          path: android-project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
