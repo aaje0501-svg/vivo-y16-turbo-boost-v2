@@ -1,4 +1,4 @@
-name: Build Vivo Y16 Turbo Boost
+name: Build vivo-y16-turbo-boost-(android-studio-kotlin)
 
 on:
   workflow_dispatch:
